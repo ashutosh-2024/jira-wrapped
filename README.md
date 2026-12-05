@@ -49,6 +49,18 @@ Times are in the timezone set on your Jira profile.
 python3 -m unittest
 ```
 
+## Disclaimer
+
+Jira Wrapped is an unofficial project made for fun.
+
+- **Not affiliated with Atlassian.** Jira and Atlassian are trademarks of Atlassian. This project is not endorsed by or associated with them.
+- **Your data stays with you.** The script runs on your machine and talks only to your own Jira site. Nothing is sent to the creator or anyone else. Your API token has your full account permissions: keep it private and revoke it when you're done.
+- **Check before you share.** The generated page includes ticket keys, ticket titles and colleagues' names. Make sure none of it is confidential before you post a screenshot.
+- **The numbers may be off.** It counts only tickets assigned to you or raised by you, and relies on your Jira statuses and profile timezone. Don't use it for performance reviews or anything official.
+- **No warranty.** Provided as is under the MIT License. The creator isn't liable for anything arising from its use.
+
+Have fun with your year, but don't treat your Wrapped as a source of truth.
+
 ## License
 
 MIT
