@@ -16,7 +16,7 @@ Needs Python 3.8+. No packages to install.
 2. Run:
 
 ```bash
-git clone <this repo> && cd jira-wrapped
+git clone https://github.com/ashutosh-2024/jira-wrapped.git && cd jira-wrapped
 export JIRA_API_TOKEN=...        # keeps the token out of your shell history and ps
 python3 jira_wrapped.py --site yourco.atlassian.net --email you@yourco.com --year 2026
 ```
