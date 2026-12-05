@@ -10,7 +10,6 @@ import datetime as dt
 import html
 import json
 import os
-import random
 import re
 import statistics
 import sys
@@ -331,47 +330,6 @@ def render(s):
 """
 
 
-# ---------------------------------------------------------------- demo data
-
-def fake_issues(year, seed=7, n=340):
-    """Made-up tickets in Jira's own JSON shape, for --demo and the tests."""
-    rnd = random.Random(seed)
-    people = [("me", "Alex Rivera")] + [(f"u{k}", nm) for k, nm in enumerate(
-        ["Sam Okafor", "Priya Nair", "Jonas Berg", "Mei Tanaka", "Lucas Moreau", "Ana Silva", "Tom Becker"])]
-    topics = ["PnL", "risk", "billing", "dashboard", "alerts", "access", "reports", "API", "latency", "export"]
-    verbs = ["Speed up", "Clean up", "Investigate", "Automate", "Migrate", "Backfill", "Document", "Refactor"]
-    statuses = [("Done", "done")] * 8 + [("To Do", "new"), ("In Progress", "indeterminate"), ("Blocked", "indeterminate")]
-    user = lambda p: {"accountId": p[0], "displayName": p[1]}
-    tz = dt.timezone(dt.timedelta(hours=5, minutes=30))
-    out = []
-    for k in range(n):
-        created = dt.datetime(year, 1, 2, 9, tzinfo=tz) + dt.timedelta(minutes=rnd.randint(0, 330 * 24 * 60))
-        st = rnd.choice(statuses)
-        mine_assigned = rnd.random() < .9
-        assignee = people[0] if mine_assigned else rnd.choice(people[1:])
-        reporter = people[0] if (not mine_assigned or rnd.random() < .65) else rnd.choice(people[1:])
-        resolved = None
-        if st[1] == "done":
-            resolved = created + dt.timedelta(seconds=rnd.choice([rnd.randint(5, 60), rnd.randint(600, 86400),
-                                                                   rnd.randint(86400, 20 * 86400)]))
-            if resolved.weekday() >= 5 and rnd.random() < .9:
-                resolved += dt.timedelta(days=7 - resolved.weekday())
-        fmt = lambda t: t and t.strftime("%Y-%m-%dT%H:%M:%S.000%z")
-        out.append({"key": f"DEMO-{1000 + k}", "fields": {
-            "summary": f"{rnd.choice(verbs)} {rnd.choice(topics)} {rnd.choice(['for EU', 'job', 'page', 'checks'] + [''] * 12)}".strip(),
-            "status": {"name": st[0], "statusCategory": {"key": st[1]}},
-            "assignee": user(assignee), "reporter": user(reporter),
-            "created": fmt(created), "resolutiondate": fmt(resolved),
-            "issuetype": {"name": rnd.choice(["Task"] * 14 + ["Story", "Epic"])},
-            "priority": {"name": rnd.choice(["Medium"] * 9 + ["High"])},
-            "project": {"key": "DEMO"}}})
-    # one ancient ticket, closed this year
-    out.append({"key": "DEMO-42", "fields": {**out[0]["fields"], "summary": "Option to run recon for EOD positions",
-                "created": f"{year - 2}-09-12T10:00:00.000+0530", "resolutiondate": f"{year}-09-11T18:00:00.000+0530",
-                "status": {"name": "Done", "statusCategory": {"key": "done"}}, "assignee": user(people[0])}})
-    return out, {"id": "me", "name": people[0][1]}
-
-
 # ---------------------------------------------------------------- cli
 
 def main(argv=None):
@@ -380,22 +338,18 @@ def main(argv=None):
     p.add_argument("--email", help="your Atlassian email (Cloud). Leave out for Data Center + personal access token")
     p.add_argument("--year", type=int, default=dt.date.today().year)
     p.add_argument("--out", default="wrapped.html")
-    p.add_argument("--demo", action="store_true", help="use made-up data, no Jira needed")
     a = p.parse_args(argv)
 
-    if a.demo:
-        raw, me = fake_issues(a.year)
-    else:
-        token = os.environ.get("JIRA_API_TOKEN")
-        if not a.site or not token:
-            p.error("need --site and the JIRA_API_TOKEN environment variable (or try --demo)")
-        jira = Jira(a.site, token, a.email)
-        if not a.email:
-            print("No --email given: treating this as Jira Data Center with a personal access token.", file=sys.stderr)
-        who = jira.myself()
-        me = {"id": uid(who), "name": who.get("displayName")}
-        print(f"Hi {me['name']}, fetching your {a.year} tickets...", file=sys.stderr)
-        raw = jira.search(jql_for(a.year))
+    token = os.environ.get("JIRA_API_TOKEN")
+    if not a.site or not token:
+        p.error("need --site and the JIRA_API_TOKEN environment variable")
+    jira = Jira(a.site, token, a.email)
+    if not a.email:
+        print("No --email given: treating this as Jira Data Center with a personal access token.", file=sys.stderr)
+    who = jira.myself()
+    me = {"id": uid(who), "name": who.get("displayName")}
+    print(f"Hi {me['name']}, fetching your {a.year} tickets...", file=sys.stderr)
+    raw = jira.search(jql_for(a.year))
 
     with open(a.out, "w", encoding="utf-8") as f:
         f.write(render(stats(raw, me, a.year)))

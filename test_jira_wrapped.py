@@ -47,11 +47,10 @@ class Stats(unittest.TestCase):
 
 
 class Render(unittest.TestCase):
-    def test_demo_renders_and_escapes(self):
-        raw, me = jw.fake_issues(2026)
-        raw[1]["fields"]["summary"] = "<script>alert(1)</script>"
-        raw[1]["fields"]["created"] = "2026-01-01T00:00:01.000+0000"  # make it the "first ticket" moment
-        page = jw.render(jw.stats(raw, me, 2026))
+    def test_renders_and_escapes(self):
+        raw = [issue("OPS-1", "2026-01-05T10:00:00.000+0000", "2026-01-06T10:00:00.000+0000",
+                     summary="<script>alert(1)</script>", reporter="bob")]
+        page = jw.render(jw.stats(raw, ME, 2026))
         self.assertIn("That's a wrap", page)
         self.assertNotIn("<script>", page)
         self.assertIn("&lt;script&gt;", page)

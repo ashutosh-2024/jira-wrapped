@@ -3,13 +3,16 @@
 Your year in Jira, Spotify Wrapped style. One command, one HTML file, no server.
 Your data goes from Jira to a file on your laptop and nowhere else.
 
-**See it first:** open [`demo.html`](demo.html) (made-up data).
-
 ## Run it
 
 Needs Python 3.8+. No packages to install.
 
-1. Create an API token: https://id.atlassian.com/manage-profile/security/api-tokens
+1. Create a Jira API token:
+   - Go to https://id.atlassian.com/manage-profile/security/api-tokens and sign in with your work Atlassian account.
+   - Click **Create API token**, name it (e.g. `jira-wrapped`), pick an expiry, and click **Create**.
+   - Copy the token now. Atlassian shows it only once.
+   - If token creation is disabled, your Jira admin has turned it off; ask them.
+   - The token can do anything your account can. Don't commit it or paste it anywhere public, and revoke it on the same page when you're done.
 2. Run:
 
 ```bash
@@ -24,8 +27,6 @@ Prefer a real command? `pipx install .` and then `jira-wrapped --site ...`.
 
 **Jira Data Center / Server:** leave out `--email` and put a personal access token in `JIRA_API_TOKEN`:
 `python3 jira_wrapped.py --site https://jira.yourco.com`
-
-**No Jira handy?** `python3 jira_wrapped.py --demo`
 
 ## What it counts
 
