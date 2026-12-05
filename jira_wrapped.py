@@ -217,24 +217,51 @@ def stats(raw_issues, me, year, today=None):
 
 CSS = """
 *{box-sizing:border-box;margin:0}
-body{background:#0b0b12;color:#f5f5f7;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:24px 12px}
-main{max-width:560px;margin:auto;display:grid;gap:20px}
-section{border-radius:24px;padding:28px;background:#1c1c28}
+html,body{height:100%}
+body{background:#0b0b12;color:#f5f5f7;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  overflow:hidden;display:grid;place-items:center;user-select:none}
+#bg{position:fixed;inset:-25%;filter:blur(90px) saturate(1.4);opacity:.5;transition:opacity .6s}
+main{position:relative;height:min(calc(100dvh - 48px),860px);aspect-ratio:9/16;max-width:100vw;
+  border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);cursor:pointer}
+@media(max-width:520px){main{height:100dvh;border-radius:0}}
+section{position:absolute;inset:0;padding:64px 28px 36px;display:flex;flex-direction:column;justify-content:center;
+  overflow-y:auto;background:#1c1c28;opacity:0;visibility:hidden;transform:scale(1.04);
+  transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),visibility .5s}
+section.on{opacity:1;visibility:visible;transform:none}
+section::before{content:"";position:absolute;width:480px;height:480px;border-radius:50%;top:-180px;right:-200px;
+  background:radial-gradient(rgba(255,255,255,.28),transparent 68%);animation:drift 9s ease-in-out infinite alternate}
+section>*{position:relative}
 section:nth-child(6n+1){background:linear-gradient(135deg,#1db954,#0b6e4f)}
 section:nth-child(6n+2){background:linear-gradient(135deg,#7b2ff7,#2a0a6b)}
 section:nth-child(6n+3){background:linear-gradient(135deg,#ff5f6d,#a8164c)}
 section:nth-child(6n+4){background:linear-gradient(135deg,#f7971e,#b3471a)}
 section:nth-child(6n+5){background:linear-gradient(135deg,#0ea5e9,#1e3a8a)}
 section:nth-child(6n){background:linear-gradient(135deg,#e1306c,#5b2a86)}
-h1{font-size:30px;line-height:1.1}h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75;margin-bottom:6px}
+.on>*{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+.on>:nth-child(2){animation-delay:.12s}.on>:nth-child(3){animation-delay:.24s}.on>:nth-child(4){animation-delay:.36s}
+.on>:nth-child(5){animation-delay:.48s}.on>:nth-child(n+6){animation-delay:.6s}
+.on .bar i{animation:grow .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.35s + var(--i) * 50ms)}
+.on .chips span{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.4s + var(--i) * 70ms)}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+@keyframes drift{to{transform:translate(-60px,80px) scale(1.2)}}
+nav{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:4px;z-index:2}
+nav span{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+nav span::after{content:"";display:block;height:100%;width:0;background:#fff}
+nav .done::after{width:100%}nav .now::after{animation:fill 8s linear forwards}
+nav.hold .now::after{animation-play-state:paused}
+@keyframes fill{to{width:100%}}
+.hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;opacity:.6;z-index:2;pointer-events:none}
+h1{font-size:32px;line-height:1.1}h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75;margin-bottom:6px}
 .lead{font-size:22px;font-weight:700;line-height:1.2;margin-bottom:18px}
-.big{font-size:96px;font-weight:900;line-height:1;letter-spacing:-.04em}
+.big{font-size:104px;font-weight:900;line-height:1;letter-spacing:-.04em}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
-.stat b{display:block;font-size:36px;font-weight:800;line-height:1.1}.stat span{font-size:14px;opacity:.85}
+.stat b{display:block;font-size:34px;font-weight:800;line-height:1.1}.stat span{font-size:13px;opacity:.85}
 .note{font-size:13px;opacity:.7;margin-top:14px}
-.bars{display:flex;align-items:flex-end;gap:6px;height:170px}
-.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px}
-.bar i{display:block;width:100%;min-height:3px;border-radius:6px 6px 0 0;background:rgba(255,255,255,.35)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:190px}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px}
+.bar i{display:block;width:100%;min-height:3px;border-radius:6px 6px 0 0;background:rgba(255,255,255,.35);transform-origin:bottom}
 .bar.hi i{background:#fff}.bar b{margin-bottom:4px}.bar span{margin-top:4px;opacity:.8}
 ol{list-style:none;padding:0;display:grid;gap:8px;margin-bottom:18px}
 li{display:flex;gap:12px;align-items:baseline;font-size:17px}
@@ -242,8 +269,31 @@ li em{font-style:normal;font-weight:800;opacity:.6;width:18px}li span{flex:1}li 
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips span{background:rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-weight:700}
 .chips small{opacity:.7;margin-left:6px}
-.moment{border-top:1px solid rgba(255,255,255,.25);padding:14px 0}.moment small{opacity:.7;text-transform:uppercase;font-size:12px;letter-spacing:.1em}
-.moment b{display:block;font-size:18px}
+.moment{border-top:1px solid rgba(255,255,255,.25);padding:12px 0}.moment small{opacity:.7;text-transform:uppercase;font-size:12px;letter-spacing:.1em}
+.moment b{display:block;font-size:17px}
+@media(prefers-reduced-motion:reduce){section,section *,section::before{animation:none!important;transition:none!important}}
+"""
+
+# Stories-style deck: tap right/left (or arrow keys) to move, hold to pause, auto-advance when the bar fills.
+JS = """
+const S=[...document.querySelectorAll('section')],main=document.querySelector('main'),bg=document.getElementById('bg');
+const nav=main.appendChild(document.createElement('nav'));S.forEach(()=>nav.append(document.createElement('span')));
+document.querySelectorAll('.big,.stat b').forEach(el=>{if(/^\\d+%?$/.test(el.textContent))el.dataset.n=el.textContent});
+let k=-1,t0=0;
+function count(el){const n=parseInt(el.dataset.n),pct=el.dataset.n.endsWith('%')?'%':'',start=performance.now();
+  (function f(now){const p=Math.min(1,(now-start)/1000);el.textContent=Math.round(n*(1-(1-p)**3))+pct;if(p<1)requestAnimationFrame(f)})(start)}
+function go(n){n=Math.max(0,Math.min(S.length-1,n));if(n===k)return;k=n;
+  S.forEach((s,i)=>s.classList.toggle('on',i===k));
+  [...nav.children].forEach((b,i)=>b.className=i<k?'done':i===k?'now':'');
+  bg.style.backgroundImage=getComputedStyle(S[k]).backgroundImage;
+  S[k].querySelectorAll('[data-n]').forEach(count)}
+nav.addEventListener('animationend',()=>go(k+1));
+main.addEventListener('pointerdown',()=>{t0=Date.now();nav.classList.add('hold')});
+main.addEventListener('pointerup',e=>{nav.classList.remove('hold');if(Date.now()-t0>250)return;
+  const r=main.getBoundingClientRect();go(k+(e.clientX<r.left+r.width/3?-1:1))});
+main.addEventListener('pointercancel',()=>nav.classList.remove('hold'));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')go(k+1);if(e.key==='ArrowLeft')go(k-1)});
+go(0);
 """
 
 
@@ -254,7 +304,7 @@ def render(s):
         top = max(n for _, n in pairs) or 1
         return '<div class="bars">' + "".join(
             f'<div class="bar{" hi" if n == top else ""}"><b>{n}</b>'
-            f'<i style="height:{n / top * 100:.0f}%"></i><span>{l}</span></div>' for l, n in pairs) + "</div>"
+            f'<i style="height:{n / top * 100:.0f}%;--i:{k}"></i><span>{l}</span></div>' for k, (l, n) in enumerate(pairs)) + "</div>"
 
     def board(pairs):
         return "<ol>" + "".join(f"<li><em>{k + 1}</em><span>{e(str(name))}</span><b>{n}</b></li>"
@@ -288,7 +338,9 @@ def render(s):
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jira Wrapped {y} · {e(s["name"])}</title><style>{CSS}</style></head><body><main>
+<title>Jira Wrapped {y} · {e(s["name"])}</title><style>{CSS}</style>
+<noscript><style>body{{overflow:auto;display:block}}main{{height:auto;aspect-ratio:auto;max-width:560px;margin:auto}}
+section{{position:static;opacity:1;visibility:visible}}</style></noscript></head><body><div id="bg"></div><main>
 
 <section><h2>Jira Wrapped {y} · {e(s["name"])}</h2><h1>Ticket by ticket, you shipped a whole year.</h1>
 <p class="note" style="margin-top:18px;opacity:.9">Tickets you closed in {y}:</p><div class="big">{closed}</div>
@@ -312,7 +364,7 @@ def render(s):
 {people}
 
 <section><h2>What you worked on</h2><p class="lead">Your year in three words: {", ".join(e(w) for w, _ in words[:3])}.</p>
-<div class="chips">{"".join(f"<span>{e(w)}<small>{n}</small></span>" for w, n in words)}</div>
+<div class="chips">{"".join(f'<span style="--i:{k}">{e(w)}<small>{n}</small></span>' for k, (w, n) in enumerate(words))}</div>
 <p class="note">How many of your tickets mention each word in their title.</p></section>
 
 <section><h2>Your tickets</h2><p class="lead">{s["prio_pct"]}% of them stayed at {e(s["prio"])} priority.
@@ -326,7 +378,8 @@ def render(s):
 <div class="moment"><small>{nice_date(fast["resolved"])}</small><b>{e(fast["key"])}: open for {human(fast_s)}</b>{e(fast["summary"])}</div></section>
 
 <section><h2>That's a wrap</h2><h1>See you in {e(s["project"])}, {y + 1}.</h1></section>
-</main></body></html>
+<p class="hint">Tap or press → · hold to pause</p>
+</main><script>{JS}</script></body></html>
 """
 
 

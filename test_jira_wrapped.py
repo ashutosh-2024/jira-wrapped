@@ -52,7 +52,7 @@ class Render(unittest.TestCase):
                      summary="<script>alert(1)</script>", reporter="bob")]
         page = jw.render(jw.stats(raw, ME, 2026))
         self.assertIn("That's a wrap", page)
-        self.assertNotIn("<script>", page)
+        self.assertNotIn("<script>alert", page)
         self.assertIn("&lt;script&gt;", page)
 
 
